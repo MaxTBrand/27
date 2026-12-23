@@ -223,6 +223,7 @@ main::-webkit-scrollbar{display:none}
     <input type="date" id="pv-date" aria-label="Datum der Vorschau" min="2026-12-01" max="2028-01-31">
     <button type="button" id="pv-next" aria-label="Tag vor">›</button>
     <button type="button" id="pv-regie">Regie</button>
+    <button type="button" id="pv-test">6-Tage-Test</button>
     <button type="button" id="pv-reset">Zurücksetzen</button>
     <button type="button" id="pv-off">Beenden</button>
   </div>
@@ -333,7 +334,7 @@ var INHALTE = {
 };
 
 /* Nur vor dem Start sichtbar, also nur für dich zum Testen */
-var BONUS = {typ:'besonders', titel:'Morgen geht es los', text:'So sieht ein Feld aus, bevor Sarah es freirubbelt. Ab dem 24. Dezember liegt hier jeden Tag ein neues.'};
+var BONUS = {typ:'besonders', titel:'Noch ein bisschen Geduld', text:'An Heiligabend liegt hier dein erstes Feld. Ab dann jeden Tag ein neues, ein ganzes Jahr lang.'};
 
 /* Wochenrhythmus: So Erinnerung, Mo Liebesworte, Di Foto (jede 2. Woche Lied), Mi Erinnerung, Do Foto, Fr Lied, Sa Gutschein (jeder 4. Samstag: Wunsch) */
 var RHYTHM = ['erinnerung','worte','foto','erinnerung','foto','lied','gutschein'];
@@ -668,7 +669,7 @@ function renderDay(){
   var i=viewIdx, e=entryFor(i), k=keyOf(i), open=isOpen(i), head;
   if(i<0){
     var left=-t;
-    head='<span class="eyebrow">Noch '+left+(left===1?' Tag':' Tage')+' bis Heiligabend</span><h1>Zum <i>Testen</i></h1><button type="button" class="btn" data-test style="margin-top:16px;align-self:flex-start">6-Tage-Test starten</button>';
+    head='<span class="eyebrow">Noch '+left+(left===1?' Tag':' Tage')+' bis Heiligabend</span><h1>Bald geht es <i>los</i></h1>';
   }else{
     head='<span class="eyebrow">'+fmtLong.format(dateOf(i))+'</span><h1>Tag <i>'+(i+1)+'</i><small>/365</small></h1>';
     if(i===TOTAL-1) head='<span class="eyebrow">'+fmtLong.format(dateOf(i))+'</span><h1>Ein Jahr <i>später</i></h1>';
@@ -754,9 +755,9 @@ document.querySelectorAll('.tab').forEach(function(b){
 });
 
 main.addEventListener('click',function(ev){
-  var el=ev.target.closest('[data-day],[data-redeem],[data-filter],[data-go],[data-today],[data-month],[data-recap],[data-regie],[data-test],[data-next],[data-endtest],[data-lb]'); if(!el) return;
+  var el=ev.target.closest('[data-day],[data-redeem],[data-filter],[data-go],[data-today],[data-month],[data-recap],[data-regie],[data-next],[data-endtest],[data-lb]'); if(!el) return;
   if(el.dataset.lb!==undefined){openLb(+el.dataset.lb);return;}
-  if(el.hasAttribute('data-test')){testMode=true;state.opened={};state.redeemed={};save();setPreview(new Date(2026,11,24));openIntro();return;}
+
   if(el.hasAttribute('data-next')){shift(1);return;}
   if(el.hasAttribute('data-endtest')){testMode=false;state.opened={};state.redeemed={};state.fotos={};state.notes={};state.intro=false;save();setPreview(null);showToast('Test beendet, alles zurückgesetzt');return;}
   if(el.dataset.month){rMonth=el.dataset.month==='all'?'all':+el.dataset.month;renderRecap();return;}
@@ -820,6 +821,7 @@ $('#gate-in').addEventListener('keydown',function(e){if(e.key==='Enter')gateTry(
 $('#pv-prev').addEventListener('click',function(){shift(-1);});
 $('#pv-next').addEventListener('click',function(){shift(1);});
 pvDate.addEventListener('change',function(){var p=pvDate.value.split('-');if(p.length===3)setPreview(new Date(+p[0],+p[1]-1,+p[2]));});
+$('#pv-test').addEventListener('click',function(){testMode=true;state.opened={};state.redeemed={};state.fotos={};state.notes={};save();tab='tag';setPreview(new Date(2026,11,24));openIntro();});
 $('#pv-regie').addEventListener('click',function(){tab='regie';render();});
 $('#pv-off').addEventListener('click',function(){testMode=false;setPreview(null);});
 $('#pv-reset').addEventListener('click',function(){
