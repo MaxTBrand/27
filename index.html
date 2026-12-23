@@ -494,6 +494,13 @@ function $(s,r){return (r||document).querySelector(s);}
 function esc(s){return String(s==null?'':s).replace(/[&<>"]/g,function(c){return {'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c];});}
 function svg(n){return '<svg viewBox="0 0 24 24" aria-hidden="true">'+ICON[n]+'</svg>';}
 
+/* Selbst-Aktualisierung: lädt neu, wenn online eine neuere Version liegt als die, die das Handy gespeichert hat */
+var BUILD='1798030773';
+try{fetch('v.txt?'+Date.now(),{cache:'no-store'}).then(function(r){return r.ok?r.text():'';}).then(function(t){
+  t=(t||'').trim(); if(!/^[0-9]{6,}$/.test(t)||t===BUILD) return;
+  if(location.search.indexOf('v='+t)>=0) return;
+  location.replace(location.pathname+'?v='+t);
+}).catch(function(){});}catch(e){}
 var USER=''; try{USER=(localStorage.getItem('sarahs365.user')||'').trim().toLowerCase();}catch(e){}
 var KEY='sarahs365.v1'+(USER?':'+USER:'');
 var DBNAME='sarahs365'+(USER?'-'+USER.replace(/[^a-z0-9]/g,'_'):'');
